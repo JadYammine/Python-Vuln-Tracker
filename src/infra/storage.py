@@ -22,6 +22,9 @@ class DependencyIndex:
     def add(self, dep: Dependency):
         self.dep_index[f"{dep.name}=={dep.version}"].append(dep)
 
+    def up(self, dep: Dependency):
+        self.dep_index[f"{dep.name}=={dep.version}"] = dep
+
     def get(self, name: str) -> list[Dependency]:
         return self.dep_index.get(name, [])
 

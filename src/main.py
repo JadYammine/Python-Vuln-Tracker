@@ -1,16 +1,19 @@
 import uvloop
 uvloop.install()
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import ORJSONResponse
 import time
 import logging
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 
+import asyncio
 from .utils.execution_time_middleware import ExecutionTimeMiddleware
 from .api import projects, dependencies
+from .services.update_dep import update_dep_wrapper
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -20,9 +23,14 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     logger.info("Starting Python Vulnerability Tracker with performance optimizations")
     logger.info("Using uvloop for enhanced async performance")
+
     yield
     logger.info("Shutting down Python Vulnerability Tracker")
 
+
+# loop = asyncio.get_running_loop()
+# thread_pool = ThreadPoolExecutor(max_workers=4)
+# loop.run_in_executor(thread_pool, update_dep_wrapper)
 
 app = FastAPI(
     title="Python Vulnerability Tracker",
